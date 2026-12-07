@@ -41,6 +41,19 @@ def setup(c,csrf,**extra):
 
 def payload(**extra):return {'requestId':secrets.token_hex(16),'messages':[{'role':'user','content':'帮我安排明天'}],**extra}
 
+def test_partner_sync_knowledge_reaches_provider_with_legacy_client_prompt():
+    from types import SimpleNamespace
+    settings=SimpleNamespace(provider='qwen',model='test',maxTokens=1024)
+    messages=[{'role':'system','content':'仅输出 JSON，当前授权上下文只有本机课表。'},
+              {'role':'user','content':'搭子在自己手机上更新课表以后，我这会同步更新吗'}]
+    outbound=a.provider_payload(settings,messages)['messages']
+    assert outbound[1:] == messages[1:]
+    prompt=outbound[0]['content']
+    for fact in ('仅输出 JSON','在线绑定','成功同步到云端','切回前台','45 秒','手动导入','不会自动更新','自己的课表独立','operations 必须为空'):
+        assert fact in prompt
+    assert messages[0]['content']=='仅输出 JSON，当前授权上下文只有本机课表。'
+    assert a.provider_payload(settings,messages[1:])['messages'][0]['content']==a.PRODUCT_KNOWLEDGE
+
 def response(prompt=1000,hit=200,out=100):return {'choices':[{'finish_reason':'stop','message':{'content':json.dumps({'message':'你好，先确认具体时间吧。','warnings':[],'operations':[]},ensure_ascii=False)}}],'usage':{'prompt_tokens':prompt,'prompt_cache_hit_tokens':hit,'prompt_cache_miss_tokens':prompt-hit,'completion_tokens':out}}
 
 def balance(c,h):return c.get('/api/v1/stars',headers=h).json()['balance']

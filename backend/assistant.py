@@ -242,7 +242,19 @@ def validate_messages(messages):
     if images>10 or size>1024*1024:raise HTTPException(422,'最多十张图片，或请缩短对话内容')
     if messages[-1].get('role')!='user':raise HTTPException(422,'请发送用户消息')
 
+PRODUCT_KNOWLEDGE = """Star Orbit 的产品规则（沿用对话要求的 JSON 回复格式）：
+- 账号支持云端同步。当前对话中的授权课表只是用户自己的课表快照；缺少搭子数据不代表没有云端同步，也不能据此判断用户是否已绑定搭子。
+- 通过账号在线绑定的搭子，修改自己的课表并成功同步到云端后，对方的「搭子课表」会自动更新。对方打开 App 或切回前台会主动刷新；App 保持前台且没打开弹窗时，约每 45 秒尝试同步一次。网络异常或上传未完成可能延迟，离线时可能显示上次缓存。不要说成即时推送。
+- 手动导入的搭子课表文件只是快照，不会自动更新，需要重新导入到「搭子课表」。搭子课表与用户自己的课表独立，不能因搭子的课表变化而建议覆盖用户自己的课表。
+- 若用户没说是在线绑定还是手动导入，简洁解释两种情况。仅询问同步规则时，operations 必须为空。对话不能读取对方的实时课表或确认某次同步已完成。"""
+
+
 def provider_payload(rules,messages):
+    # Enrich the outgoing prompt without modifying conversation history or the retry request.
+    if messages and messages[0]['role']=='system':
+        messages=[{'role':'system','content':messages[0]['content']+'\n\n'+PRODUCT_KNOWLEDGE},*messages[1:]]
+    else:
+        messages=[{'role':'system','content':PRODUCT_KNOWLEDGE},*messages]
     payload={'model':rules.model,'messages':messages,'stream':False,'max_tokens':rules.maxTokens,'response_format':{'type':'json_object'}}
     if rules.provider=='qwen':payload['enable_thinking']=False
     else:payload['thinking']={'type':'disabled'}
