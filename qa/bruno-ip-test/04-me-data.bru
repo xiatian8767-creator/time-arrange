@@ -1,0 +1,15 @@
+meta {
+  name: 04 读取我的数据
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/me/data
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

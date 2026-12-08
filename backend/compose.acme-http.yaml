@@ -1,0 +1,5 @@
+services:
+  web:
+    volumes:
+      - /opt/xingke-v2/backend/acme-http-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - /opt/xingke-acme/webroot:/var/www/acme:ro

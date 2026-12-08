@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "星课表 IP 接口测试",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

@@ -12,3 +12,6 @@ local.properties
 __pycache__/
 .pytest_cache/
 *.db
+tls-test/
+# 本地软著申请材料
+docs/软著申请/
